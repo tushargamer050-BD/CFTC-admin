@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CFTC Admin Panel - অ্যাডমিন ড্যাশবোর্ড</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-green: #035429;
+            --accent-red: #d31f26;
+            --accent-yellow: #f1b80c;
+            --light-bg: #f4f6f8;
+            --white-card: #ffffff;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Admin Sidebar Layout */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-green);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-yellow);
+        }
+
+        .sidebar-brand h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--accent-yellow);
+        }
+
+        /* Main Content Container */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 40px;
+            background: var(--light-bg);
+            min-height: 100vh;
+        }
+
+        /* Section Controller */
+        .admin-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .section-header h1 {
+            font-size: 24px;
+            color: var(--primary-green);
+        }
+
+        /* Stat Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white-card);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .stat-info h3 {
+            font-size: 28px;
+            color: var(--primary-green);
+        }
+
+        .stat-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            color: var(--accent-yellow);
+            opacity: 0.8;
+        }
+
+        /* Card and Grids */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .data-card {
+            background: var(--white-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .data-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--white-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary-green);
+            font-weight: 700;
+        }
+
+        tr:hover {
+            background-color: rgba(0,0,0,0.01);
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-approved { background: #d1fae5; color: #059669; }
+        .badge-danger { background: #fee2e2; color: #dc2626; }
+
+        /* Forms & Inputs */
+        .admin-form-box {
+            background: var(--white-card);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background: var(--light-bg);
+        }
+
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger { background: var(--accent-red); }
+        .btn-warning { background: var(--accent-yellow); color: var(--text-dark); }
+        .btn-success { background: var(--success-color); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        /* Notification Toast Container */
+        #notification-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 350px;
+        }
+
+        .toast {
+            background: var(--white-card);
+            border-left: 5px solid var(--accent-red);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: slideIn 0.3s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .sidebar { width: 70px; }
+            .sidebar-brand h2, .sidebar-menu span { display: none; }
+            .main-content { margin-left: 70px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <img src="https://i.postimg.cc/tTy2ztXN/IMG-20260618-105601-749.jpg" alt="CFTC Logo">
+            <h2>CFTC ADMIN</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard" class="active" onclick="switchSection('dashboard')"><i class="fa-solid fa-gauge"></i> <span>ড্যাশবোর্ড</span></a></li>
+            <li><a href="#notices" onclick="switchSection('notices')"><i class="fa-solid fa-bullhorn"></i> <span>সিস্টেম সেটিংস ও নোটিশ</span></a></li>
+            <li><a href="#players" onclick="switchSection('players')"><i class="fa-solid fa-users"></i> <span>খেলোয়াড় ও ক্যাটাগরি</span></a></li>
+            <li><a href="#coaches" onclick="switchSection('coaches')"><i class="fa-solid fa-user-tie"></i> <span>কোচ প্যানেল</span></a></li>
+            <li><a href="#videos" onclick="switchSection('videos')"><i class="fa-solid fa-circle-play"></i> <span>ভিডিও গ্যালারি</span></a></li>
+            <li><a href="#tournaments" onclick="switchSection('tournaments')"><i class="fa-solid fa-trophy"></i> <span>টুর্নামেন্ট কন্ট্রোল</span></a></li>
+            <li><a href="#admissions" onclick="switchSection('admissions')"><i class="fa-solid fa-file-signature"></i> <span>অনলাইন ভর্তি আবেদন</span></a></li>
+            <li><a href="#payments" onclick="switchSection('payments')"><i class="fa-solid fa-credit-card"></i> <span>বেতন ও পেমেন্ট এপ্রুভাল</span></a></li>
+            <li><a href="#dues" onclick="switchSection('dues')"><i class="fa-solid fa-bell-slash"></i> <span>বকেয়া বেতন অ্যালার্ট</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+        <!-- 1. DASHBOARD SECTION -->
+        <section id="dashboard-section" class="admin-section active">
+            <div class="section-header">
+                <h1>প্রশাসনিক ওভারভিউ</h1>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-players">0</h3>
+                        <p>মোট খেলোয়াড়</p>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-coaches">0</h3>
+                        <p>সক্রিয় কোচ প্যানেল</p>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-user-tie"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-admissions">0</h3>
+                        <p>পেন্ডিং ভর্তি আবেদন</p>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-payments" style="color: var(--accent-red);">0</h3>
+                        <p>পেন্ডিং বেতন এপ্রুভাল</p>
+                    </div>
+                    <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; color: var(--accent-red);">
+                    <i class="fa-solid fa-triangle-exclamation"></i> সর্বশেষ বকেয়া অ্যালার্ট নোটিফিকেশন (রিয়েল-টাইম)
+                </div>
+                <table id="recent-dues-table">
+                    <thead>
+                        <tr>
+                            <th>খেলোয়াড়ের নাম</th>
+                            <th>মোবাইল নম্বর</th>
+                            <th>বকেয়া মাস</th>
+                            <th>সর্বশেষ আপডেট</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">লোড হচ্ছে...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. SYSTEM CONFIG & NOTICE SECTION -->
+        <section id="notices-section" class="admin-section">
+            <div class="section-header">
+                <h1>সিস্টেম সেটিংস ও নোটিশ বোর্ড</h1>
+            </div>
+            <div class="admin-form-box">
+                <form id="notice-form" onsubmit="updateLatestNotice(event)">
+                    <div class="form-group">
+                        <label>একাডেমীর সর্বশেষ নোটিশ পরিবর্তন করুন:</label>
+                        <textarea id="sys-notice-text" rows="4" required placeholder="নোটিশটি এখানে লিখুন..."></textarea>
+                    </div>
+                    <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> নোটিশ আপডেট করুন</button>
+                </form>
+            </div>
+
+            <div class="admin-form-box">
+                <h3>পেমেন্ট রিসিভ করার মোবাইল নম্বর</h3>
+                <form id="pay-number-form" onsubmit="updatePaymentNumber(event)" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label>বিকাশ/নগদ সেন্ড মানি নম্বর (Send Money Number):</label>
+                        <input type="tel" id="sys-pay-number" required placeholder="018xxxxxxxx">
+                    </div>
+                    <button type="submit" class="btn"><i class="fa-solid fa-mobile-screen"></i> নম্বর সেভ করুন</button>
+                </form>
+            </div>
+
+            <div class="admin-form-box">
+                <h3>অনুশীলন সময়সূচী পুশ অ্যালার্ট</h3>
+                <form id="schedule-alert-form" onsubmit="sendScheduleNotification(event)" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label>টাইটেল:</label>
+                        <input type="text" id="sched-title" value="নতুন সময়সূচী আপডেট!" required>
+                    </div>
+                    <div class="form-group">
+                        <label>মেসেজ / অ্যালার্ট বিবরণ:</label>
+                        <textarea id="sched-message" rows="3" required placeholder="উদাহরণ: আগামীকাল বিকেল ৩:০০ টায় এম. এ আজিজ স্টেডিয়ামে ট্রায়াল ম্যাচ অনুষ্ঠিত হবে। সবাই উপস্থিত থাকবেন।"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning"><i class="fa-solid fa-paper-plane"></i> পুশ নোটিফিকেশন পাঠান</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. PLAYERS & CATEGORIES SECTION -->
+        <section id="players-section" class="admin-section">
+            <div class="section-header">
+                <h1>খেলোয়াড় ও ক্যাটাগরি ম্যানেজমেন্ট</h1>
+            </div>
+
+            <!-- Categories Box -->
+            <div style="display: flex; gap: 30px; flex-wrap: wrap; margin-bottom: 30px;">
+                <div class="admin-form-box" style="flex: 1; min-width: 300px; margin-bottom: 0;">
+                    <h3>নতুন ক্যাটাগরি তৈরি করুন</h3>
+                    <form id="category-form" onsubmit="addCategory(event)" style="margin-top: 15px;">
+                        <div class="form-group">
+                            <label>ক্যাটাগরির নাম (যেমন: Under-15):</label>
+                            <input type="text" id="cat-name" required placeholder="Under-XX">
+                        </div>
+                        <button type="submit" class="btn"><i class="fa-solid fa-plus"></i> ক্যাটাগরি যোগ করুন</button>
+                    </form>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>বিদ্যমান ক্যাটাগরি তালিকা:</h4>
+                        <ul id="cat-list-box" style="list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 8px;"></ul>
+                    </div>
+                </div>
+
+                <!-- Player Add Box -->
+                <div class="admin-form-box" style="flex: 2; min-width: 300px; margin-bottom: 0;">
+                    <h3 id="player-form-title">নতুন খেলোয়াড় যুক্ত করুন</h3>
+                    <form id="player-form" onsubmit="savePlayer(event)" style="margin-top: 15px;">
+                        <input type="hidden" id="player-edit-key">
+                        <div class="form-group">
+                            <label>খেলোয়াড়ের নাম:</label>
+                            <input type="text" id="player-name" required placeholder="নাম লিখুন">
+                        </div>
+                        <div class="form-group">
+                            <label>ক্যাটাগরি সিলেক্ট করুন:</label>
+                            <select id="player-cat-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>প্রোফাইল ছবির লিংক (ঐচ্ছিক):</label>
+                            <input type="url" id="player-photo" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label>খেলোয়াড়ের বিবরণ / জার্সি নম্বর:</label>
+                            <textarea id="player-details" rows="3" placeholder="পজিশন, জার্সি নং বা অন্যান্য তথ্য..."></textarea>
+                        </div>
+                        <div class="form-group" style="display: flex; gap: 20px;">
+                            <label><input type="checkbox" id="player-is-captain"> দলীয় ক্যাপ্টেন</label>
+                            <label><input type="checkbox" id="player-show-home"> হোমপেইজে ফিচার্ড করুন</label>
+                        </div>
+                        <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> খেলোয়াড় ডাটা সেভ করুন</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetPlayerForm()" style="display: none;" id="btn-cancel-edit">বাতিল</button>
+                    </form>
+                </div>
+            </div>
+
+            <h3>সকল খেলোয়াড়বৃন্দ</h3>
+            <div class="admin-grid" id="players-list-grid" style="margin-top: 15px;"></div>
+        </section>
+
+        <!-- 4. COACHES SECTION -->
+        <section id="coaches-section" class="admin-section">
+            <div class="section-header">
+                <h1>কোচ প্যানেল ম্যানেজমেন্ট</h1>
+            </div>
+
+            <div class="admin-form-box">
+                <h3 id="coach-form-title">নতুন কোচ / ট্রেইনার যোগ করুন</h3>
+                <form id="coach-form" onsubmit="saveCoach(event)" style="margin-top: 15px;">
+                    <input type="hidden" id="coach-edit-key">
+                    <div class="form-group">
+                        <label>কোচের পূর্ণ নাম:</label>
+                        <input type="text" id="coach-name" required placeholder="নাম লিখুন">
+                    </div>
+                    <div class="form-group">
+                        <label>পদবি / রোল (যেমন: প্রধান কোচ):</label>
+                        <input type="text" id="coach-role" placeholder="প্রধান কোচ, গোলকিপার ট্রেইনার ইত্যাদি">
+                    </div>
+                    <div class="form-group">
+                        <label>প্রোফাইল ছবির লিংক:</label>
+                        <input type="url" id="coach-photo" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <div class="form-group">
+                        <label>অভিজ্ঞতা / ইতিহাস বিবরণ:</label>
+                        <textarea id="coach-history" rows="3" required placeholder="কোচিং অভিজ্ঞতা বা ফুটবলার ক্যারিয়ারের তথ্য..."></textarea>
+                    </div>
+                    <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> কোচ সেভ করুন</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetCoachForm()" style="display: none;" id="btn-cancel-coach-edit">বাতিল</button>
+                </form>
+            </div>
+
+            <h3>সক্রিয় কোচদের তালিকা</h3>
+            <div class="admin-grid" id="coaches-list-grid" style="margin-top: 15px;"></div>
+        </section>
+
+        <!-- 5. VIDEO GALLERY SECTION -->
+        <section id="videos-section" class="admin-section">
+            <div class="section-header">
+                <h1>ভিডিও গ্যালারি কন্ট্রোল</h1>
+            </div>
+
+            <div class="admin-form-box">
+                <h3>নতুন ভিডিও যোগ করুন</h3>
+                <form id="video-form" onsubmit="addVideo(event)" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label>ভিডিওর শিরোনাম:</label>
+                        <input type="text" id="vid-title" required placeholder="ভিডিওর টাইটেল">
+                    </div>
+                    <div class="form-group">
+                        <label>ইউটিউব ভিডিও ইউআরএল (YouTube URL):</label>
+                        <input type="url" id="vid-url" required placeholder="https://www.youtube.com/watch?v=XXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>সংক্ষিপ্ত বিবরণ:</label>
+                        <textarea id="vid-desc" placeholder="ভিডিওর প্রাসঙ্গিক বিবরণ..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="vid-show-home"> হোমপেইজ ভিডিও গ্যালারিতে ফিচার্ড করুন</label>
+                    </div>
+                    <button type="submit" class="btn"><i class="fa-solid fa-circle-plus"></i> ভিডিও সেভ করুন</button>
+                </form>
+            </div>
+
+            <h3>আপলোডকৃত ভিডিওসমূহ</h3>
+            <div class="admin-grid" id="videos-list-grid" style="margin-top: 15px;"></div>
+        </section>
+
+        <!-- 6. TOURNAMENTS SECTION -->
+        <section id="tournaments-section" class="admin-section">
+            <div class="section-header">
+                <h1>টুর্নামেন্ট জয়েনিং ও নোটিশ কন্ট্রোল</h1>
+            </div>
+
+            <div class="admin-form-box">
+                <h3>নতুন টুর্নামেন্টের নোটিশ প্রকাশ করুন</h3>
+                <form id="tournament-form" onsubmit="addTournament(event)" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label>টুর্নামেন্টের নাম:</label>
+                        <input type="text" id="tour-title" required placeholder="যেমন: স্বাধীনতা কাপ টুর্নামেন্ট ২০২৫">
+                    </div>
+                    <div class="form-group">
+                        <label>অংশগ্রহণকারী বয়সসীমা (ক্যাটাগরি):</label>
+                        <input type="text" id="tour-age" required placeholder="যেমন: Under-15 ও Under-17">
+                    </div>
+                    <div class="form-group">
+                        <label>টুর্নামেন্ট শুরুর সম্ভাব্য তারিখ:</label>
+                        <input type="date" id="tour-start" required>
+                    </div>
+                    <div class="form-group">
+                        <label>বিস্তারিত বিবরণ / নিয়মাবলী:</label>
+                        <textarea id="tour-details" rows="3" required placeholder="ভেন্যু, এন্ট্রি ফি, পুরষ্কার এবং অন্যান্য বিবরণ..."></textarea>
+                    </div>
+                    <button type="submit" class="btn"><i class="fa-solid fa-trophy"></i> টুর্নামেন্ট নোটিশ পাবলিশ করুন</button>
+                </form>
+            </div>
+
+            <h3>সক্রিয় টুর্নামেন্টসমূহ</h3>
+            <div id="tournaments-list-box" style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;"></div>
+        </section>
+
+        <!-- 7. ADMISSIONS SECTION -->
+        <section id="admissions-section" class="admin-section">
+            <div class="section-header">
+                <h1>অনলাইন ভর্তি আবেদন রিভিউ</h1>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>খেলোয়াড়</th>
+                            <th>পিতা/মাতা</th>
+                            <th>মোবাইল নম্বর</th>
+                            <th>ক্যাটাগরি (বয়স)</th>
+                            <th>যোগদানের তারিখ</th>
+                            <th>আবেদনের তারিখ</th>
+                            <th>স্ট্যাটাস</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admissions-table-body">
+                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">লোড হচ্ছে...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 8. PAYMENTS APPROVAL SECTION -->
+        <section id="payments-section" class="admin-section">
+            <div class="section-header">
+                <h1>বেতন রিকোয়েস্ট ভেরিফিকেশন ও এপ্রুভাল</h1>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>খেলোয়াড়</th>
+                            <th>মোবাইল ও ইমেইল</th>
+                            <th>পেমেন্টের বিবরণ</th>
+                            <th>মেথড ও ট্রানজেকশন ID</th>
+                            <th>টাকা</th>
+                            <th>তারিখ</th>
+                            <th>স্ট্যাটাস</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-table-body">
+                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">লোড হচ্ছে...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 9. DUES NOTIFICATION SECTION (DETAILED) -->
+        <section id="dues-section" class="admin-section">
+            <div class="section-header">
+                <h1>বকেয়া বেতন রিপোর্টিং সেন্টার</h1>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; background: #fee2e2; color: #b91c1c;">
+                    <i class="fa-solid fa-bell-slash"></i> মোট বকেয়া ও ডিউ অ্যালার্টধারী খেলোয়াড়দের বিস্তারিত তালিকা
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>খেলোয়াড়</th>
+                            <th>ইমেইল এড্রেস</th>
+                            <th>বকেয়া মাস</th>
+                            <th>অ্যালার্ট জেনারেট টাইম</th>
+                            <th>প্যারেন্ট কন্টাক্ট লিঙ্ক</th>
+                            <th>অ্যাকশন</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dues-table-body">
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">লোড হচ্ছে...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Notification Sound Overlay & Area -->
+    <div id="notification-box"></div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // Firebase Config (Must match client application index.html EXACTLY)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmSP8xAopBMzMuD8OqurwlFCQs02x90-E",
+            authDomain: "nexus-621b0.firebaseapp.com",
+            databaseURL: "https://nexus-621b0-default-rtdb.firebaseio.com",
+            projectId: "nexus-621b0",
+            storageBucket: "nexus-621b0.firebasestorage.app",
+            messagingSenderId: "346613172235",
+            appId: "1:346613172235:web:e403a89ece640f83791f0e"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Audio notification trigger setup
+        const alertAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-600.wav');
+
+        // Navigation Switcher
+        function switchSection(sectionName) {
+            const sections = document.querySelectorAll('.admin-section');
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionName + '-section').classList.add('active');
+
+            const menuLinks = document.querySelectorAll('.sidebar-menu a');
+            menuLinks.forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('href') === '#' + sectionName) {
+                    link.classList.add('active');
+                }
+            });
+            window.scrollTo(0,0);
+        }
+
+        // Live stats sync
+        function runLiveStats() {
+            database.ref('players').on('value', (s) => {
+                document.getElementById('stat-players').innerText = s.exists() ? Object.keys(s.val()).length : 0;
+            });
+            database.ref('coaches').on('value', (s) => {
+                document.getElementById('stat-coaches').innerText = s.exists() ? Object.keys(s.val()).length : 0;
+            });
+            database.ref('admissions').on('value', (s) => {
+                let count = 0;
+                if(s.exists()){
+                    s.forEach(c => { if(c.val().status === 'Pending') count++; });
+                }
+                document.getElementById('stat-admissions').innerText = count;
+            });
+            database.ref('payments').on('value', (s) => {
+                let count = 0;
+                if(s.exists()){
+                    s.forEach(c => { if(c.val().status === 'Pending') count++; });
+                }
+                document.getElementById('stat-payments').innerText = count;
+            });
+        }
+
+        /* 1. NOTICES BOARD & CONFIG */
+        database.ref('notices/latest').on('value', (s) => {
+            if(s.exists()) document.getElementById('sys-notice-text').value = s.val();
+        });
+        database.ref('config/paymentNumber').on('value', (s) => {
+            if(s.exists()) document.getElementById('sys-pay-number').value = s.val();
+        });
+
+        function updateLatestNotice(e) {
+            e.preventDefault();
+            const text = document.getElementById('sys-notice-text').value;
+            database.ref('notices/latest').set(text)
+                .then(() => alert("নোটিশ সফলভাবে আপডেট হয়েছে!"))
+                .catch(err => alert("ত্রুটি: " + err.message));
+        }
+
+        function updatePaymentNumber(e) {
+            e.preventDefault();
+            const num = document.getElementById('sys-pay-number').value;
+            database.ref('config/paymentNumber').set(num)
+                .then(() => alert("পেমেন্ট নাম্বার আপডেট হয়েছে!"))
+                .catch(err => alert("ত্রুটি: " + err.message));
+        }
+
+        function sendScheduleNotification(e) {
+            e.preventDefault();
+            const title = document.getElementById('sched-title').value;
+            const message = document.getElementById('sched-message').value;
+            database.ref('alerts/schedule').set({
+                title: title,
+                message: message,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                alert("সময়সূচী নোটিফিকেশন সকল সক্রিয় ইউজারদের ব্রাউজারে পাঠানো হয়েছে!");
+                document.getElementById('sched-message').value = '';
+            }).catch(err => alert("ত্রুটি: " + err.message));
+        }
+
+
+        /* 2. CATEGORIES LOGIC */
+        function addCategory(e) {
+            e.preventDefault();
+            const name = document.getElementById('cat-name').value.trim();
+            if(!name) return;
+            database.ref('categories').push({ name: name }).then(() => {
+                document.getElementById('cat-name').value = '';
+            });
+        }
+
+        database.ref('categories').on('value', (snapshot) => {
+            const list = document.getElementById('cat-list-box');
+            const select = document.getElementById('player-cat-select');
+            list.innerHTML = '';
+            select.innerHTML = '';
+            
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const cat = child.val();
+                    
+                    list.innerHTML += `
+                        <li style="display:flex; justify-content:space-between; padding: 6px; border: 1px solid var(--border-color); border-radius:5px; background:var(--light-bg); font-size:14px;">
+                            <span>${cat.name}</span>
+                            <button onclick="deleteCategory('${key}')" style="background:none; border:none; color:var(--accent-red); cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
+                        </li>
+                    `;
+
+                    select.innerHTML += `<option value="${key}">${cat.name}</option>`;
+                });
+            }
+        });
+
+        function deleteCategory(key) {
+            if(confirm("এই ক্যাটাগরি ডিলিট করতে চান? এর আওতায় থাকা খেলোয়াড়দের ক্যাটাগরি লিংক বিচ্ছিন্ন হয়ে যাবে।")) {
+                database.ref('categories/' + key).remove();
+            }
+        }
+
+
+        /* 3. PLAYERS LOGIC (ADD, EDIT, DELETE) */
+        function savePlayer(e) {
+            e.preventDefault();
+            const key = document.getElementById('player-edit-key').value;
+            const name = document.getElementById('player-name').value;
+            const catId = document.getElementById('player-cat-select').value;
+            const photo = document.getElementById('player-photo').value || "";
+            const details = document.getElementById('player-details').value;
+            const isCap = document.getElementById('player-is-captain').checked;
+            const showHome = document.getElementById('player-show-home').checked;
+
+            const playerData = {
+                name: name,
+                categoryId: catId,
+                photoUrl: photo,
+                details: details,
+                isCaptain: isCap,
+                showOnHome: showHome
+            };
+
+            if(key) {
+                // Edit existing player
+                database.ref('players/' + key).update(playerData).then(() => {
+                    alert("খেলোয়াড় ডেটা এডিট সম্পন্ন হয়েছে!");
+                    resetPlayerForm();
+                });
+            } else {
+                // Add new player
+                database.ref('players').push(playerData).then(() => {
+                    alert("নতুন খেলোয়াড় সফলভাবে সিস্টেমে যুক্ত হয়েছে!");
+                    resetPlayerForm();
+                });
+            }
+        }
+
+        function editPlayer(key, name, catId, photo, details, isCaptain, showHome) {
+            document.getElementById('player-edit-key').value = key;
+            document.getElementById('player-name').value = name;
+            document.getElementById('player-cat-select').value = catId;
+            document.getElementById('player-photo').value = photo === 'undefined' ? '' : photo;
+            document.getElementById('player-details').value = details === 'undefined' ? '' : details;
+            document.getElementById('player-is-captain').checked = (isCaptain === 'true');
+            document.getElementById('player-show-home').checked = (showHome === 'true');
+            
+            document.getElementById('player-form-title').innerText = "খেলোয়াড় তথ্য এডিট করুন";
+            document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+        }
+
+        function resetPlayerForm() {
+            document.getElementById('player-form').reset();
+            document.getElementById('player-edit-key').value = '';
+            document.getElementById('player-form-title').innerText = "নতুন খেলোয়াড় যুক্ত করুন";
+            document.getElementById('btn-cancel-edit').style.display = 'none';
+        }
+
+        function deletePlayer(key) {
+            if(confirm("আপনি কি নিশ্চিতভাবে এই খেলোয়াড়ের ডাটা মুছে ফেলতে চান?")) {
+                database.ref('players/' + key).remove();
+            }
+        }
+
+        database.ref('players').on('value', (snapshot) => {
+            const container = document.getElementById('players-list-grid');
+            container.innerHTML = '';
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const p = child.val();
+                    const photoHtml = p.photoUrl ? `<img src="${p.photoUrl}" alt="${p.name}">` : `<div style="height:160px; background:var(--light-bg); display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text-muted); font-size:36px;"><i class="fa-solid fa-user"></i></div>`;
+                    
+                    container.innerHTML += `
+                        <div class="data-card">
+                            ${photoHtml}
+                            <h4 style="font-size:16px; font-weight:700;">${p.name}</h4>
+                            <p style="font-size:12px; color:var(--text-muted);">${p.details || 'কোন বিবরণ নেই'}</p>
+                            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                                ${p.isCaptain ? '<span class="badge badge-approved">দলীয় ক্যাপ্টেন</span>' : ''}
+                                ${p.showOnHome ? '<span class="badge badge-pending">হোমপেজে ফিচার্ড</span>' : ''}
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-sm btn-warning" onclick="editPlayer('${key}', '${p.name}', '${p.categoryId}', '${p.photoUrl}', '${p.details}', '${p.isCaptain}', '${p.showOnHome}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button class="btn btn-sm btn-danger" onclick="deletePlayer('${key}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                container.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px;">কোনো খেলোয়াড় পাওয়া যায়নি।</p>`;
+            }
+        });
+
+
+        /* 4. COACHES LOGIC */
+        function saveCoach(e) {
+            e.preventDefault();
+            const key = document.getElementById('coach-edit-key').value;
+            const name = document.getElementById('coach-name').value;
+            const role = document.getElementById('coach-role').value;
+            const photo = document.getElementById('coach-photo').value || "";
+            const history = document.getElementById('coach-history').value;
+
+            const coachData = {
+                name: name,
+                role: role,
+                photoUrl: photo,
+                history: history
+            };
+
+            if(key) {
+                database.ref('coaches/' + key).update(coachData).then(() => {
+                    alert("কোচের তথ্য আপডেট করা হয়েছে!");
+                    resetCoachForm();
+                });
+            } else {
+                database.ref('coaches').push(coachData).then(() => {
+                    alert("কোচ সফলভাবে যুক্ত হয়েছেন!");
+                    resetCoachForm();
+                });
+            }
+        }
+
+        function editCoach(key, name, role, photo, history) {
+            document.getElementById('coach-edit-key').value = key;
+            document.getElementById('coach-name').value = name;
+            document.getElementById('coach-role').value = role === 'undefined' ? '' : role;
+            document.getElementById('coach-photo').value = photo === 'undefined' ? '' : photo;
+            document.getElementById('coach-history').value = history === 'undefined' ? '' : history;
+
+            document.getElementById('coach-form-title').innerText = "কোচ তথ্য এডিট করুন";
+            document.getElementById('btn-cancel-coach-edit').style.display = 'inline-flex';
+        }
+
+        function resetCoachForm() {
+            document.getElementById('coach-form').reset();
+            document.getElementById('coach-edit-key').value = '';
+            document.getElementById('coach-form-title').innerText = "নতুন কোচ / ট্রেইনার যোগ করুন";
+            document.getElementById('btn-cancel-coach-edit').style.display = 'none';
+        }
+
+        function deleteCoach(key) {
+            if(confirm("আপনি কি নিশ্চিতভাবে এই কোচের তথ্য ডিলিট করতে চান?")) {
+                database.ref('coaches/' + key).remove();
+            }
+        }
+
+        database.ref('coaches').on('value', (snapshot) => {
+            const container = document.getElementById('coaches-list-grid');
+            container.innerHTML = '';
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const c = child.val();
+                    const photoHtml = c.photoUrl ? `<img src="${c.photoUrl}" alt="${c.name}">` : `<div style="height:160px; background:var(--light-bg); display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text-muted); font-size:36px;"><i class="fa-solid fa-user-tie"></i></div>`;
+                    
+                    container.innerHTML += `
+                        <div class="data-card">
+                            ${photoHtml}
+                            <h4 style="font-size:16px; font-weight:700;">${c.name}</h4>
+                            <span class="badge badge-approved" style="width:fit-content;">${c.role || 'ট্রেইনার'}</span>
+                            <p style="font-size:12px; color:var(--text-muted);">${c.history}</p>
+                            <div class="card-actions">
+                                <button class="btn btn-sm btn-warning" onclick="editCoach('${key}', '${c.name}', '${c.role}', '${c.photoUrl}', '${c.history}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteCoach('${key}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                container.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px;">কোনো কোচের তথ্য পাওয়া যায়নি।</p>`;
+            }
+        });
+
+
+        /* 5. VIDEO LOGIC */
+        function addVideo(e) {
+            e.preventDefault();
+            const title = document.getElementById('vid-title').value;
+            const url = document.getElementById('vid-url').value;
+            const desc = document.getElementById('vid-desc').value;
+            const showHome = document.getElementById('vid-show-home').checked;
+
+            database.ref('videos').push({
+                title: title,
+                url: url,
+                description: desc,
+                showOnHome: showHome
+            }).then(() => {
+                alert("ভিডিওটি সফলভাবে আপলোড করা হয়েছে!");
+                document.getElementById('video-form').reset();
+            }).catch(err => alert(err.message));
+        }
+
+        function deleteVideo(key) {
+            if(confirm("এই ভিডিওটি ডিলিট করতে চান?")) {
+                database.ref('videos/' + key).remove();
+            }
+        }
+
+        database.ref('videos').on('value', (snapshot) => {
+            const container = document.getElementById('videos-list-grid');
+            container.innerHTML = '';
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const v = child.val();
+                    container.innerHTML += `
+                        <div class="data-card">
+                            <div style="height:100px; background:#000; display:flex; align-items:center; justify-content:center; color:white; border-radius:8px;">
+                                <i class="fa-solid fa-play" style="font-size:30px;"></i>
+                            </div>
+                            <h4 style="font-size:14px; font-weight:700;">${v.title}</h4>
+                            <p style="font-size:11px; color:var(--text-muted); word-break:break-all;">${v.url}</p>
+                            ${v.showOnHome ? '<span class="badge badge-approved" style="width:fit-content;">হোমপেজে প্রদর্শিত</span>' : ''}
+                            <div class="card-actions">
+                                <button class="btn btn-sm btn-danger" onclick="deleteVideo('${key}')"><i class="fa-solid fa-trash"></i> ডিলিট করুন</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                container.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px;">কোনো ভিডিও লিংক পাওয়া যায়নি।</p>`;
+            }
+        });
+
+
+        /* 6. TOURNAMENTS LOGIC */
+        function addTournament(e) {
+            e.preventDefault();
+            const title = document.getElementById('tour-title').value;
+            const ageGroup = document.getElementById('tour-age').value;
+            const startDate = document.getElementById('tour-start').value;
+            const details = document.getElementById('tour-details').value;
+
+            database.ref('tournaments').push({
+                title: title,
+                ageGroup: ageGroup,
+                startDate: startDate,
+                details: details
+            }).then(() => {
+                alert("টুর্নামেন্ট নোটিশ পাবলিশ করা হয়েছে!");
+                document.getElementById('tournament-form').reset();
+            }).catch(err => alert(err.message));
+        }
+
+        function deleteTournament(key) {
+            if(confirm("এই টুর্নামেন্ট নোটিশটি ডিলিট করতে চান?")) {
+                database.ref('tournaments/' + key).remove();
+            }
+        }
+
+        database.ref('tournaments').on('value', (snapshot) => {
+            const container = document.getElementById('tournaments-list-box');
+            container.innerHTML = '';
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const t = child.val();
+                    container.innerHTML += `
+                        <div style="background:var(--white-card); border:1px solid var(--border-color); padding:15px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <h4 style="color:var(--primary-green); font-size:16px;"><i class="fa-solid fa-trophy"></i> ${t.title}</h4>
+                                <p style="font-size:13px; margin-top:3px;"><strong>বয়সসীমা:</strong> ${t.ageGroup} | <strong>তারিখ:</strong> ${t.startDate}</p>
+                                <p style="font-size:12px; color:var(--text-muted); margin-top:5px;">${t.details}</p>
+                            </div>
+                            <button class="btn btn-danger btn-sm" onclick="deleteTournament('${key}')"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                        </div>
+                    `;
+                });
+            } else {
+                container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">বর্তমানে কোনো সচল টুর্নামেন্ট নোটিশ নেই।</p>`;
+            }
+        });
+
+
+        /* 7. ADMISSIONS LOGIC */
+        database.ref('admissions').on('value', (snapshot) => {
+            const tbody = document.getElementById('admissions-table-body');
+            tbody.innerHTML = '';
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const a = child.val();
+                    const statusClass = a.status === 'Approved' ? 'badge-approved' : (a.status === 'Rejected' ? 'badge-danger' : 'badge-pending');
+                    const actionsHtml = a.status === 'Pending' ? `
+                        <button class="btn btn-sm btn-success" onclick="approveAdmission('${key}')">মঞ্জুর</button>
+                        <button class="btn btn-sm btn-danger" onclick="rejectAdmission('${key}')">বাতিল</button>
+                    ` : `<button class="btn btn-sm btn-danger" onclick="deleteAdmission('${key}')"><i class="fa-solid fa-trash"></i> ডিলিট</button>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${a.playerName}</strong></td>
+                            <td style="font-size:12px;">পিতা: ${a.fatherName}<br>মাতা: ${a.motherName}</td>
+                            <td>${a.phone}</td>
+                            <td><span class="badge badge-approved" style="background:var(--primary-green); color:white;">${a.ageGroup}</span></td>
+                            <td>${a.targetJoinDate}</td>
+                            <td style="font-size:11px; color:var(--text-muted);">${a.submittedAt ? new Date(a.submittedAt).toLocaleDateString() : 'N/A'}</td>
+                            <td><span class="badge ${statusClass}">${a.status}</span></td>
+                            <td><div style="display:flex; gap:5px;">${actionsHtml}</div></td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">কোনো ভর্তির আবেদন জমা পড়েনি।</td></tr>`;
+            }
+        });
+
+        function approveAdmission(key) {
+            if(confirm("আবেদনটি মঞ্জুর করতে চান?")) {
+                database.ref('admissions/' + key).update({ status: 'Approved' });
+            }
+        }
+        function rejectAdmission(key) {
+            if(confirm("আবেদনটি রিজেক্ট করতে চান?")) {
+                database.ref('admissions/' + key).update({ status: 'Rejected' });
+            }
+        }
+        function deleteAdmission(key) {
+            if(confirm("সিস্টেম থেকে এই রেকর্ডটি পুরোপুরি ডিলিট করতে চান?")) {
+                database.ref('admissions/' + key).remove();
+            }
+        }
+
+
+        /* 8. PAYMENTS APPROVAL LOGIC */
+        database.ref('payments').on('value', (snapshot) => {
+            const tbody = document.getElementById('payments-table-body');
+            tbody.innerHTML = '';
+            if(snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const p = child.val();
+                    const statusClass = p.status === 'Approved' ? 'badge-approved' : (p.status === 'Rejected' ? 'badge-danger' : 'badge-pending');
+                    
+                    const actionsHtml = p.status === 'Pending' ? `
+                        <button class="btn btn-sm btn-success" onclick="approvePayment('${key}', '${p.userId}', '${p.paymentDate}')">এপ্রুভ</button>
+                        <button class="btn btn-sm btn-danger" onclick="rejectPayment('${key}')">রিজেক্ট</button>
+                    ` : `<button class="btn btn-sm btn-danger" onclick="deletePaymentRecord('${key}')"><i class="fa-solid fa-trash"></i> রেকর্ড মুছুন</button>`;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${p.userName}</strong><br><span style="font-size:11px; color:var(--text-muted);">পিতা: ${p.fatherName || 'N/A'}</span></td>
+                            <td style="font-size:12px;">মব: ${p.studentPhone}<br>${p.userEmail}</td>
+                            <td style="font-size:12px;">ভর্তি: ${p.joinDate}<br>সর্বশেষ পেমেন্ট: ${p.lastPayDate || 'N/A'}</td>
+                            <td><span class="badge badge-approved" style="background:var(--primary-green); color:white; text-transform:uppercase;">${p.paymentMethod}</span><br><strong style="font-size:11px; color:var(--accent-red);">${p.transactionId}</strong><br><span style="font-size:11px; color:var(--text-muted);">Sender: ${p.senderNumber}</span></td>
+                            <td><strong>${p.amountPaid} ৳</strong></td>
+                            <td>${p.paymentDate}</td>
+                            <td><span class="badge ${statusClass}">${p.status}</span></td>
+                            <td><div style="display:flex; gap:5px;">${actionsHtml}</div></td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">কোনো বেতন রিকোয়েস্ট পেন্ডিং নেই।</td></tr>`;
+            }
+        });
+
+        function approvePayment(payKey, userId, paymentDate) {
+            if(confirm("পেমেন্ট ট্রানজেকশন আইডি যথাযথভাবে চেক করেছেন? এপ্রুভ করতে কনফার্ম করুন।")) {
+                database.ref('payments/' + payKey).update({ status: 'Approved' }).then(() => {
+                    // Remove pending dues notification immediately
+                    database.ref('dues_alerts/' + userId).remove();
+                    alert("পেমেন্ট সফলভাবে এপ্রুভ হয়েছে এবং বকেয়া এন্ট্রি মুছে ফেলা হয়েছে।");
+                });
+            }
+        }
+
+        function rejectPayment(payKey) {
+            if(confirm("পেমেন্ট রিকোয়েস্ট বাতিল করতে চান?")) {
+                database.ref('payments/' + payKey).update({ status: 'Rejected' });
+            }
+        }
+
+        function deletePaymentRecord(key) {
+            if(confirm("এই পেমেন্ট ট্রানজেকশন রেকর্ডটি সিস্টেম থেকে ডিলিট করতে চান?")) {
+                database.ref('payments/' + key).remove();
+            }
+        }
+
+
+        /* 9. REALTIME OFFLINE/ONLINE DUES MONITOR & ALARMS */
+        let activeDuesMap = {};
+
+        database.ref('dues_alerts').on('value', (snapshot) => {
+            const tableBody = document.getElementById('dues-table-body');
+            const recentTableBody = document.querySelector('#recent-dues-table tbody');
+            
+            tableBody.innerHTML = '';
+            recentTableBody.innerHTML = '';
+
+            if (snapshot.exists()) {
+                let count = 0;
+                snapshot.forEach((child) => {
+                    const uId = child.key;
+                    const d = child.val();
+
+                    // If it is a newly inserted unpaid status, play the physical browser notification sound
+                    if (!activeDuesMap[uId]) {
+                        activeDuesMap[uId] = d;
+                        triggerPushToastNotification(d);
+                    }
+
+                    // Look up phone number dynamically from their approved admissions profile for secure contact link
+                    getStudentPhoneNumber(uId, (phone) => {
+                        const studentPhone = phone || "01885932521"; // fallback
+
+                        const whatsappLink = `https://wa.me/88${studentPhone}?text=প্রিয় অভিভাবক, চট্টগ্রাম ফুটবল ট্রেনিং সেন্টার (CFTC)-এর পক্ষ থেকে জানানো যাচ্ছে যে, আপনার সন্তান ${d.userName} এর একাডেমীর চলতি মাসের নির্ধারিত বেতন বকেয়া রয়েছে। দয়া করে বিকাশ/নগদ নাম্বারে দ্রুত বেতন পরিশোধ করুন। ধন্যবাদ।`;
+                        
+                        const rowHtml = `
+                            <tr>
+                                <td><strong style="color:var(--accent-red);"><i class="fa-solid fa-triangle-exclamation"></i> ${d.userName}</strong></td>
+                                <td>${d.userEmail}</td>
+                                <td><span class="badge badge-danger">${d.overdueMonths} মাস বকেয়া</span></td>
+                                <td style="font-size:11px; color:var(--text-muted);">${d.timestamp ? new Date(d.timestamp).toLocaleString() : 'N/A'}</td>
+                                <td>
+                                    <a href="${whatsappLink}" target="_blank" class="btn btn-sm btn-success" style="background:#25d366;"><i class="fa-brands fa-whatsapp"></i> WhatsApp মেসেজ</a>
+                                    <a href="tel:${studentPhone}" class="btn btn-sm" style="background:var(--primary-green); margin-left:5px;"><i class="fa-solid fa-phone"></i> সরাসরি কল</a>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="resolveDues('${uId}')"><i class="fa-solid fa-check"></i> ডিউ মুছুন</button>
+                                </td>
+                            </tr>
+                        `;
+
+                        tableBody.innerHTML += rowHtml;
+
+                        // Fill Recent Alerts on Dashboard (Max 5 entries)
+                        if (count < 5) {
+                            recentTableBody.innerHTML += `
+                                <tr>
+                                    <td><strong style="color:var(--accent-red);">${d.userName}</strong></td>
+                                    <td><strong>${studentPhone}</strong></td>
+                                    <td><span class="badge badge-danger">${d.overdueMonths} মাস বকেয়া</span></td>
+                                    <td style="font-size:11px; color:var(--text-muted);">${d.timestamp ? new Date(d.timestamp).toLocaleTimeString() : 'N/A'}</td>
+                                    <td><a href="${whatsappLink}" target="_blank" class="btn btn-sm btn-success" style="background:#25d366;"><i class="fa-brands fa-whatsapp"></i> মেসেজ দিন</a></td>
+                                </tr>
+                            `;
+                            count++;
+                        }
+                    });
+                });
+            } else {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--success-color); font-weight:bold; padding:20px;"><i class="fa-solid fa-circle-check"></i> এই মুহূর্তে কোনো বকেয়া বেতন ওভারডিউ রেকর্ড নেই।</td></tr>`;
+                recentTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--success-color); font-weight:bold; padding:15px;"><i class="fa-solid fa-circle-check"></i> কোনো অ্যালার্ট পাওয়া যায়নি।</td></tr>`;
+                activeDuesMap = {};
+            }
+        });
+
+        // Helper function to extract user's mobile number from database admissions node
+        function getStudentPhoneNumber(userId, callback) {
+            database.ref('admissions').orderByChild('userId').equalTo(userId).once('value', (snap) => {
+                let foundPhone = null;
+                if(snap.exists()) {
+                    snap.forEach(c => {
+                        foundPhone = c.val().phone;
+                    });
+                }
+                if (!foundPhone) {
+                    database.ref('payments').orderByChild('userId').equalTo(userId).once('value', (paySnap) => {
+                        if(paySnap.exists()) {
+                            paySnap.forEach(c => {
+                                foundPhone = c.val().studentPhone;
+                            });
+                        }
+                        callback(foundPhone);
+                    });
+                } else {
+                    callback(foundPhone);
+                }
+            });
+        }
+
+        // Trigger real-time physical alert sound and show sliding social notification toast on dashboard
+        function triggerPushToastNotification(dueItem) {
+            alertAudio.play().catch(e => console.log("সাউন্ড অ্যালার্ট বাধাগ্রস্ত হয়েছে: " + e));
+            
+            const notifyBox = document.getElementById('notification-box');
+            const toastId = 'toast-' + Date.now();
+            
+            getStudentPhoneNumber(dueItem.userId, (phone) => {
+                const mobNo = phone || "মোবাইল খুঁজে পাওয়া যায়নি";
+                const toastHtml = `
+                    <div class="toast" id="${toastId}">
+                        <i class="fa-solid fa-bell fa-bounce" style="color: var(--accent-red); font-size:24px;"></i>
+                        <div style="flex:1;">
+                            <h4 style="font-weight:700; font-size:14px; color:var(--accent-red);">বকেয়া বেতন অ্যালার্ট!</h4>
+                            <p style="font-size:12px; margin-top:3px;"><strong>${dueItem.userName}</strong> বেতন প্রদান করেনি।</p>
+                            <p style="font-size:11px; color:var(--text-muted);">মোবাইল: ${mobNo}</p>
+                        </div>
+                        <button onclick="document.getElementById('${toastId}').remove()" style="background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:16px;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+                notifyBox.innerHTML += toastHtml;
+                
+                // Automatically slide out after 10 seconds
+                setTimeout(() => {
+                    const el = document.getElementById(toastId);
+                    if (el) el.remove();
+                }, 10000);
+            });
+        }
+
+        // Manual resolve action
+        function resolveDues(userId) {
+            if(confirm("বকেয়া তালিকা থেকে এই ব্যবহারকারীকে রিলিজ দিতে চান?")) {
+                database.ref('dues_alerts/' + userId).remove();
+            }
+        }
+
+        // Run system initially
+        runLiveStats();
+    </script>
+</body>
+</html>
